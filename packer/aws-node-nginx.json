@@ -1,0 +1,57 @@
+{
+    "variables": {
+        "aws_region": "us-east-1",
+        "instance_type": "t3.micro",
+        "ssh_username": "ubuntu",
+        "ami_name": "packer-node-nginx-app-{{timestamp}}"
+    },
+    "builders": [
+        {
+            "type": "amazon-ebs",
+            "region": "{{user `aws_region`}}",
+            "instance_type": "{{user `instance_type`}}",
+            "ssh_username": "{{user `ssh_username`}}",
+            "ami_name": "{{user `ami_name`}}",
+            "source_ami_filter": {
+                "filters": {
+                    "virtualization-type": "hvm",
+                    "name": "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*",
+                    "root-device-type": "ebs"
+                },
+                "owners": [
+                    "099720109477"
+                ],
+                "most_recent": true
+            },
+            "tags": {
+                "Name": "Packer Node Nginx App",
+                "Project": "Packer Node Nginx App",
+                "Environment": "Desarrollo",
+                "Owner": "Juan Carlos Cela Palacios",
+                "os": "Ubuntu",
+                "version": "22.04"
+            }
+        }
+    ],
+    "provisioners": [
+        {
+            "type": "file",
+            "source": "../app.js",
+            "destination": "/tmp/app.js"
+        },
+        {
+            "type": "file",
+            "source": "../package.json",
+            "destination": "/tmp/package.json"
+        },
+        {
+            "type": "file",
+            "source": "nginx-node.conf",
+            "destination": "/tmp/nginx-node.conf"
+        },
+        {
+            "type": "shell",
+            "script": "scripts/setup-app.sh"
+        }
+    ]
+}
